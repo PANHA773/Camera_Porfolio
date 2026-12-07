@@ -1,0 +1,1513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PHOTOLUXE — Visual Cinema &amp; Cameraman Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@200;300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-dark: #0b0c0e;
+      --gold: #e4bc6e;
+      --gold-deep: #c59643;
+      --gold-soft: #f2d594;
+      --ivory: #f6f2e9;
+      --platinum: rgba(232, 226, 214, 0.72);
+      --line-subtle: rgba(228, 188, 110, 0.22);
+      --line-faint: rgba(255, 255, 255, 0.14);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: auto;
+      background-color: var(--bg-dark);
+      color: var(--ivory);
+      font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      overflow-x: clip;
+    }
+
+    body {
+      width: 100%;
+      background-color: var(--bg-dark);
+      overflow-x: clip;
+      overscroll-behavior-y: none;
+    }
+
+    /* Fixed full-viewport scroll animation canvas */
+    #scroll-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      display: block;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Subtle edge vignette for text legibility without hiding the animation */
+    .canvas-scrim {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        linear-gradient(to bottom, rgba(11, 12, 14, 0.62) 0%, rgba(11, 12, 14, 0) 24%),
+        linear-gradient(to top, rgba(11, 12, 14, 0.72) 0%, rgba(11, 12, 14, 0.18) 26%, rgba(11, 12, 14, 0) 44%);
+    }
+
+    /* Top Navigation Bar */
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 20;
+      padding: 22px 48px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--line-faint);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      text-decoration: none;
+      color: var(--ivory);
+    }
+
+    .brand-logo {
+      font-size: 1.05rem;
+      font-weight: 400;
+      letter-spacing: 0.22em;
+      display: inline-flex;
+      align-items: center;
+      background: linear-gradient(90deg, var(--ivory) 0%, var(--gold-soft) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .brand-logo .o-ring {
+      position: relative;
+      display: inline-block;
+      color: var(--ivory);
+    }
+
+    .brand-logo .o-ring::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 1.55em;
+      height: 0.62em;
+      border: 1px solid var(--gold);
+      border-radius: 50%;
+      transform: translate(-54%, -50%) rotate(-32deg);
+      pointer-events: none;
+      opacity: 0.9;
+    }
+
+    .brand-tagline {
+      font-size: 0.62rem;
+      font-weight: 400;
+      letter-spacing: 0.18em;
+      color: var(--platinum);
+      text-transform: uppercase;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 36px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      color: var(--platinum);
+      font-size: 0.72rem;
+      font-weight: 400;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      transition: color 0.25s ease;
+    }
+
+    .nav-links a svg {
+      width: 13px;
+      height: 13px;
+      stroke: var(--gold);
+      opacity: 0.85;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--gold-soft);
+    }
+
+    .nav-links a:hover svg {
+      opacity: 1;
+      transform: scale(1.08);
+    }
+
+    .nav-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: linear-gradient(135deg, var(--gold-soft) 0%, var(--gold) 55%, var(--gold-deep) 100%);
+      color: #111111;
+      text-decoration: none;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: 11px 22px;
+      box-shadow: 0 6px 22px rgba(228, 188, 110, 0.22);
+      transition: filter 0.25s ease, transform 0.2s ease, box-shadow 0.25s ease;
+    }
+
+    .nav-cta svg {
+      width: 14px;
+      height: 14px;
+      stroke: #111111;
+    }
+
+    .nav-cta:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 26px rgba(228, 188, 110, 0.34);
+    }
+
+    /* Scrollable Sections Overlay */
+    .sections-wrapper {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+    }
+
+    /* Section 1: Visual Cinema Hero */
+    .hero-section {
+      position: relative;
+      height: 155vh;
+    }
+
+    .hero-stage {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      width: 100%;
+      padding: 96px 48px 44px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .hero-grid {
+      position: relative;
+      flex: 1;
+      width: 100%;
+    }
+
+    .hero-word {
+      position: absolute;
+      font-weight: 200;
+      line-height: 0.95;
+      letter-spacing: -0.02em;
+      user-select: none;
+      pointer-events: none;
+    }
+
+    .hero-word--left {
+      top: 12%;
+      left: 1%;
+      font-size: clamp(3.6rem, 8.6vw, 7.6rem);
+      background: linear-gradient(90deg, var(--ivory) 0%, rgba(246, 242, 233, 0.86) 58%, rgba(228, 188, 110, 0.26) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero-word--right {
+      top: 44%;
+      right: 1%;
+      font-size: clamp(3.6rem, 8.6vw, 7.6rem);
+      background: linear-gradient(90deg, rgba(228, 188, 110, 0.34) 0%, rgba(246, 242, 233, 0.92) 48%, var(--ivory) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    /* HUD Callouts */
+    .callout {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      pointer-events: none;
+    }
+
+    .callout-head {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .callout-head svg {
+      width: 12px;
+      height: 12px;
+      stroke: var(--gold);
+    }
+
+    .callout-label {
+      font-size: 0.7rem;
+      font-weight: 400;
+      letter-spacing: 0.14em;
+      color: var(--platinum);
+      text-transform: uppercase;
+    }
+
+    .callout-value {
+      font-size: 0.92rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      background: linear-gradient(90deg, var(--gold-soft) 0%, var(--gold) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-top: 2px;
+    }
+
+    .callout--shoots {
+      top: 13%;
+      left: 55%;
+    }
+
+    .callout--clients {
+      top: 47%;
+      left: 11%;
+    }
+
+    .callout-line {
+      margin-top: 6px;
+      overflow: visible;
+    }
+
+    /* 150 Brands Glass Card */
+    .brands-card {
+      position: absolute;
+      top: 12%;
+      right: 1%;
+      width: 112px;
+      height: 112px;
+      border: 1px solid var(--line-subtle);
+      background: linear-gradient(180deg, rgba(228, 188, 110, 0.08) 0%, rgba(11, 12, 14, 0.42) 100%);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding-top: 14px;
+      overflow: hidden;
+    }
+
+    .brands-num {
+      font-size: 1.5rem;
+      font-weight: 300;
+      letter-spacing: 0.04em;
+      line-height: 1;
+      color: var(--ivory);
+    }
+
+    .brands-label {
+      margin-top: 4px;
+      font-size: 0.56rem;
+      font-weight: 400;
+      letter-spacing: 0.14em;
+      color: var(--gold-soft);
+      text-transform: uppercase;
+    }
+
+    .brands-orbit {
+      position: absolute;
+      bottom: -24px;
+      width: 92px;
+      height: 68px;
+      opacity: 0.85;
+    }
+
+    /* Book Shoot Circular Ring Button */
+    .book-now-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding-bottom: 14px;
+    }
+
+    .book-now-btn {
+      position: relative;
+      width: 114px;
+      height: 114px;
+      border-radius: 50%;
+      border: 6px solid rgba(232, 226, 214, 0.86);
+      box-shadow:
+        0 0 0 1px rgba(228, 188, 110, 0.35),
+        inset 0 0 18px rgba(0, 0, 0, 0.78),
+        0 10px 30px rgba(0, 0, 0, 0.5);
+      background: radial-gradient(circle at center, rgba(24, 26, 30, 0.65) 0%, rgba(10, 11, 13, 0.85) 100%);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      text-align: center;
+      text-decoration: none;
+      color: var(--ivory);
+      font-size: 0.78rem;
+      font-weight: 300;
+      letter-spacing: 0.14em;
+      line-height: 1.25;
+      text-transform: uppercase;
+      transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease, color 0.3s ease;
+    }
+
+    .book-now-btn svg {
+      width: 16px;
+      height: 16px;
+      stroke: var(--gold);
+    }
+
+    .book-now-btn::before {
+      content: '';
+      position: absolute;
+      inset: 5px;
+      border-radius: 50%;
+      border: 1px dashed rgba(228, 188, 110, 0.28);
+      pointer-events: none;
+    }
+
+    .book-now-btn:hover {
+      transform: scale(1.06);
+      border-color: var(--gold);
+      color: var(--gold-soft);
+      box-shadow:
+        0 0 0 1px rgba(228, 188, 110, 0.55),
+        inset 0 0 20px rgba(0, 0, 0, 0.78),
+        0 12px 34px rgba(228, 188, 110, 0.18);
+    }
+
+    /* Shared Section Header & Translucent Glass Styles for Work & Experience */
+    .stage-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .stage-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 16px;
+      border: 1px solid var(--line-subtle);
+      background: rgba(11, 12, 14, 0.42);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      font-size: 0.66rem;
+      font-weight: 400;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold-soft);
+    }
+
+    .stage-meta svg {
+      width: 14px;
+      height: 14px;
+      stroke: var(--gold);
+      flex-shrink: 0;
+    }
+
+    /* Section 2: Selected Work */
+    .work-section {
+      position: relative;
+      height: 165vh;
+    }
+
+    .work-stage {
+      position: sticky;
+      top: 0;
+      min-height: 100vh;
+      width: 100%;
+      padding: 96px 48px 44px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 28px;
+    }
+
+    .work-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 18px;
+      width: 100%;
+    }
+
+    .work-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 22px 20px;
+      border: 1px solid var(--line-faint);
+      background: linear-gradient(180deg, rgba(228, 188, 110, 0.06) 0%, rgba(11, 12, 14, 0.48) 100%);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .work-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(228, 188, 110, 0.52);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
+    }
+
+    .work-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .work-index {
+      font-size: 0.64rem;
+      font-weight: 500;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+
+    .work-title {
+      font-size: 1.02rem;
+      font-weight: 400;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, var(--ivory) 0%, var(--gold-soft) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .work-desc {
+      margin-top: 8px;
+      font-size: 0.74rem;
+      font-weight: 300;
+      line-height: 1.55;
+      color: var(--platinum);
+    }
+
+    .work-spec {
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 0.62rem;
+      font-weight: 400;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold-soft);
+    }
+
+    /* Section 3: Field Experience */
+    .experience-section {
+      position: relative;
+      height: 165vh;
+    }
+
+    .experience-stage {
+      position: sticky;
+      top: 0;
+      min-height: 100vh;
+      width: 100%;
+      padding: 96px 48px 44px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .exp-content {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      width: 100%;
+    }
+
+    .exp-list {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      width: 100%;
+    }
+
+    .exp-card {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 20px;
+      border: 1px solid var(--line-faint);
+      background: linear-gradient(180deg, rgba(228, 188, 110, 0.05) 0%, rgba(11, 12, 14, 0.5) 100%);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition: border-color 0.25s ease, transform 0.25s ease;
+    }
+
+    .exp-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(228, 188, 110, 0.48);
+    }
+
+    .exp-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .exp-period {
+      font-size: 0.64rem;
+      font-weight: 500;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+
+    .exp-role {
+      font-size: 0.94rem;
+      font-weight: 400;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, var(--ivory) 0%, var(--gold-soft) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .exp-studio {
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(246, 242, 233, 0.85);
+    }
+
+    .exp-summary {
+      font-size: 0.74rem;
+      font-weight: 300;
+      line-height: 1.55;
+      color: var(--platinum);
+    }
+
+    .gear-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px 24px;
+      padding: 14px 20px;
+      border: 1px solid rgba(228, 188, 110, 0.18);
+      background: rgba(11, 12, 14, 0.44);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .gear-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.68rem;
+      font-weight: 400;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ivory);
+    }
+
+    /* Section 4: Creative Direction, Premium Contact & Cinematographer Award */
+    .concierge-section {
+      position: relative;
+      height: 155vh;
+    }
+
+    .concierge-stage {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      width: 100%;
+      padding: 96px 48px 48px;
+      display: flex;
+      align-items: flex-end;
+    }
+
+    .concierge-bar {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 0.9fr 1.55fr 0.75fr;
+      align-items: center;
+      gap: 40px;
+      padding: 28px 0 12px;
+      border-top: 1px solid var(--line-faint);
+    }
+
+    .concierge-heading {
+      font-size: clamp(1.35rem, 2.2vw, 1.95rem);
+      font-weight: 200;
+      line-height: 1.18;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, var(--ivory) 0%, var(--gold-soft) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .concierge-lines {
+      margin-top: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      width: 112px;
+    }
+
+    .concierge-lines span {
+      display: block;
+      height: 1px;
+      background: linear-gradient(90deg, var(--gold) 0%, rgba(255, 255, 255, 0.08) 100%);
+    }
+
+    .concierge-lines span:last-child {
+      width: 74px;
+      background: linear-gradient(90deg, rgba(232, 226, 214, 0.45) 0%, rgba(255, 255, 255, 0.04) 100%);
+    }
+
+    .concierge-center {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      justify-self: center;
+      max-width: 560px;
+    }
+
+    .concierge-copy {
+      font-size: clamp(0.86rem, 1.2vw, 1.06rem);
+      font-weight: 300;
+      line-height: 1.55;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(246, 242, 233, 0.88);
+    }
+
+    /* Premium Contact Items with Icons */
+    .contact-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 18px 26px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(228, 188, 110, 0.16);
+    }
+
+    .contact-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      text-decoration: none;
+      font-size: 0.72rem;
+      font-weight: 400;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--platinum);
+      transition: color 0.25s ease, transform 0.2s ease;
+    }
+
+    .contact-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid rgba(228, 188, 110, 0.4);
+      background: linear-gradient(145deg, rgba(228, 188, 110, 0.14) 0%, rgba(11, 12, 14, 0.55) 100%);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .contact-icon svg {
+      width: 13px;
+      height: 13px;
+      stroke: var(--gold-soft);
+    }
+
+    .contact-text {
+      background: linear-gradient(90deg, var(--ivory) 0%, var(--gold-soft) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .contact-item:hover {
+      transform: translateY(-1px);
+    }
+
+    .contact-item:hover .contact-icon {
+      border-color: var(--gold-soft);
+      box-shadow: 0 0 14px rgba(228, 188, 110, 0.28);
+    }
+
+    .award-block {
+      justify-self: end;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+    }
+
+    .apex-badge {
+      width: 84px;
+      height: 84px;
+    }
+
+    .award-title {
+      font-size: 0.62rem;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      line-height: 1.45;
+      text-transform: uppercase;
+      color: var(--gold-soft);
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 960px) {
+      .navbar {
+        padding: 16px 20px;
+      }
+
+      .brand-tagline {
+        display: none;
+      }
+
+      .nav-links {
+        display: none;
+      }
+
+      .hero-stage {
+        padding: 84px 20px 28px;
+      }
+
+      .hero-word--left {
+        top: 10%;
+        left: 2%;
+      }
+
+      .hero-word--right {
+        top: 52%;
+        right: 2%;
+      }
+
+      .callout--shoots {
+        top: 24%;
+        left: 52%;
+      }
+
+      .callout--clients {
+        top: 50%;
+        left: 4%;
+      }
+
+      .brands-card {
+        top: 8%;
+        right: 2%;
+        width: 90px;
+        height: 90px;
+        padding-top: 10px;
+      }
+
+      .brands-num {
+        font-size: 1.2rem;
+      }
+
+      .concierge-stage {
+        padding: 84px 20px 32px;
+      }
+
+      .work-section,
+      .experience-section {
+        height: auto;
+      }
+
+      .work-stage,
+      .experience-stage {
+        position: relative;
+        min-height: auto;
+        padding: 84px 20px 32px;
+      }
+
+      .stage-header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .work-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .exp-list {
+        grid-template-columns: 1fr;
+      }
+
+      .concierge-bar {
+        grid-template-columns: 1fr;
+        gap: 22px;
+        text-align: center;
+      }
+
+      .concierge-lines {
+        margin: 16px auto 0;
+      }
+
+      .concierge-lines span:last-child {
+        margin: 0 auto;
+      }
+
+      .contact-strip {
+        justify-content: center;
+      }
+
+      .award-block {
+        justify-self: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="scroll-canvas"></canvas>
+  <div class="canvas-scrim" aria-hidden="true"></div>
+
+  <header class="navbar">
+    <a href="#hero" class="brand">
+      <span class="brand-logo">PH<span class="o-ring">O</span>TOLUXE</span>
+      <span class="brand-tagline">Your Story, Your Frame</span>
+    </a>
+
+    <nav class="nav-right" aria-label="Primary">
+      <ul class="nav-links">
+        <li>
+          <a href="#hero">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+              <circle cx="12" cy="13" r="4" />
+            </svg>
+            Portfolio
+          </a>
+        </li>
+        <li>
+          <a href="#work">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="4" width="20" height="16" rx="2" />
+              <path d="M2 10h20M7 4v16M17 4v16" />
+            </svg>
+            Work
+          </a>
+        </li>
+        <li>
+          <a href="#experience">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="8" r="6" />
+              <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11" />
+            </svg>
+            Experience
+          </a>
+        </li>
+        <li>
+          <a href="#concierge">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 3v4M12 17v4M3 12h4M17 12h4" />
+            </svg>
+            Services
+          </a>
+        </li>
+      </ul>
+      <a href="#concierge" class="nav-cta">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="2" y="4" width="20" height="16" rx="2" />
+          <path d="m22 7-10 6L2 7" />
+        </svg>
+        Contact
+      </a>
+    </nav>
+  </header>
+
+  <main class="sections-wrapper">
+    <!-- Section 1: Cameraman Hero Content Overlaid on Scroll Animation -->
+    <section id="hero" class="hero-section">
+      <div class="hero-stage">
+        <div class="hero-grid">
+          <h1 class="hero-word hero-word--left">Visual</h1>
+          <div class="hero-word hero-word--right" aria-hidden="true">Cinema</div>
+
+          <!-- Shoots 6,1K Callout -->
+          <div class="callout callout--shoots">
+            <div class="callout-head">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+              <span class="callout-label">Shoots</span>
+            </div>
+            <span class="callout-value">6,1K</span>
+            <svg class="callout-line" width="76" height="44" viewBox="0 0 76 44" fill="none" aria-hidden="true">
+              <polyline points="48,2 24,2 4,36" stroke="rgba(228,188,110,0.5)" stroke-width="1" />
+              <circle cx="4" cy="36" r="2.8" fill="#f2d594" />
+            </svg>
+          </div>
+
+          <!-- Clients 12,8K Callout -->
+          <div class="callout callout--clients">
+            <div class="callout-head">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                <circle cx="9" cy="7" r="4" />
+                <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+              </svg>
+              <span class="callout-label">Clients</span>
+            </div>
+            <span class="callout-value">12,8K</span>
+            <svg class="callout-line" width="84" height="28" viewBox="0 0 84 28" fill="none" aria-hidden="true">
+              <polyline points="2,24 52,24 76,6" stroke="rgba(228,188,110,0.5)" stroke-width="1" />
+              <circle cx="76" cy="6" r="2.8" fill="#f2d594" />
+            </svg>
+          </div>
+
+          <!-- 150 Brands Glass Card -->
+          <div class="brands-card">
+            <span class="brands-num">150</span>
+            <span class="brands-label">Brands</span>
+            <svg class="brands-orbit" viewBox="0 0 100 72" fill="none" aria-hidden="true">
+              <circle cx="50" cy="48" r="26" stroke="rgba(255,255,255,0.22)" stroke-width="0.9" />
+              <ellipse cx="50" cy="48" rx="13" ry="26" stroke="rgba(255,255,255,0.14)" stroke-width="0.8" />
+              <line x1="24" y1="48" x2="76" y2="48" stroke="rgba(255,255,255,0.14)" stroke-width="0.8" />
+              <path d="M16 40 C38 22, 68 22, 86 38" stroke="#e4bc6e" stroke-width="1.1" stroke-linecap="round" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="book-now-wrap">
+          <a href="#concierge" class="book-now-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+            <span>Book<br />Shoot</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Selected Work Overlaid on Scroll Animation -->
+    <section id="work" class="work-section">
+      <div class="work-stage">
+        <div class="stage-header">
+          <div>
+            <h2 class="concierge-heading">Selected<br />Work</h2>
+            <div class="concierge-lines" aria-hidden="true">
+              <span></span>
+              <span></span>
+            </div>
+          </div>
+
+          <div class="stage-meta">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M23 7l-7 5 7 5V7z" />
+              <rect x="1" y="5" width="15" height="14" rx="2" />
+            </svg>
+            <span>4K / 8K RAW &bull; Anamorphic &bull; Global Production</span>
+          </div>
+        </div>
+
+        <div class="work-grid">
+          <article class="work-card">
+            <div class="work-card-top">
+              <span class="work-index">01 / Commercial</span>
+              <span class="contact-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="9" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+              </span>
+            </div>
+            <div>
+              <h3 class="work-title">Nocturne</h3>
+              <p class="work-desc">Global luxury horology launch film shot in low-key chiaroscuro studio lighting.</p>
+            </div>
+            <div class="work-spec">2024 &bull; ARRI Alexa 35 &bull; Anamorphic</div>
+          </article>
+
+          <article class="work-card">
+            <div class="work-card-top">
+              <span class="work-index">02 / Documentary</span>
+              <span class="contact-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M23 7l-7 5 7 5V7z" />
+                  <rect x="1" y="5" width="15" height="14" rx="2" />
+                </svg>
+              </span>
+            </div>
+            <div>
+              <h3 class="work-title">Obsidian Horizon</h3>
+              <p class="work-desc">High-altitude nocturnal expedition feature capturing extreme weather cinematography.</p>
+            </div>
+            <div class="work-spec">2024 &bull; RED V-Raptor &bull; 8K VV</div>
+          </article>
+
+          <article class="work-card">
+            <div class="work-card-top">
+              <span class="work-index">03 / Automotive</span>
+              <span class="contact-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="6 4 20 12 6 20 6 4" />
+                </svg>
+              </span>
+            </div>
+            <div>
+              <h3 class="work-title">Solaris GT</h3>
+              <p class="work-desc">High-speed tracking arm &amp; Steadicam commercial across desert mountain passes.</p>
+            </div>
+            <div class="work-spec">2023 &bull; Sony Venice 2 &bull; Cooke S7/i</div>
+          </article>
+
+          <article class="work-card">
+            <div class="work-card-top">
+              <span class="work-index">04 / Editorial</span>
+              <span class="contact-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                  <circle cx="12" cy="13" r="4" />
+                </svg>
+              </span>
+            </div>
+            <div>
+              <h3 class="work-title">Aether Monochrome</h3>
+              <p class="work-desc">Intimate portrait and fashion campaign sculpted with vintage prime optics.</p>
+            </div>
+            <div class="work-spec">2023 &bull; Leica SL2-S &bull; Summilux</div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Cameraman Experience Overlaid on Scroll Animation -->
+    <section id="experience" class="experience-section">
+      <div class="experience-stage">
+        <div class="stage-header">
+          <div>
+            <h2 class="concierge-heading">Field<br />Experience</h2>
+            <div class="concierge-lines" aria-hidden="true">
+              <span></span>
+              <span></span>
+            </div>
+          </div>
+
+          <div class="stage-meta">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="8" r="6" />
+              <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11" />
+            </svg>
+            <span>8+ Years On Set &bull; 150+ Brand Productions</span>
+          </div>
+        </div>
+
+        <div class="exp-content">
+          <div class="exp-list">
+            <article class="exp-card">
+              <div class="exp-top">
+                <span class="exp-period">2022 &ndash; Present</span>
+                <span class="contact-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                    <circle cx="12" cy="13" r="4" />
+                  </svg>
+                </span>
+              </div>
+              <h3 class="exp-role">Director of Photography</h3>
+              <div class="exp-studio">Photoluxe Studio</div>
+              <p class="exp-summary">Leading lighting design, visual framing, and cinema camera units for luxury commercial and editorial campaigns worldwide.</p>
+            </article>
+
+            <article class="exp-card">
+              <div class="exp-top">
+                <span class="exp-period">2019 &ndash; 2022</span>
+                <span class="contact-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M23 7l-7 5 7 5V7z" />
+                    <rect x="1" y="5" width="15" height="14" rx="2" />
+                  </svg>
+                </span>
+              </div>
+              <h3 class="exp-role">Senior Camera &amp; Steadicam</h3>
+              <div class="exp-studio">Monogram Pictures</div>
+              <p class="exp-summary">Operated A-cam and stabilized gimbal rigs on narrative features, documentary units, and high-tempo music films.</p>
+            </article>
+
+            <article class="exp-card">
+              <div class="exp-top">
+                <span class="exp-period">2016 &ndash; 2019</span>
+                <span class="contact-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="M12 3v4M12 17v4M3 12h4M17 12h4" />
+                  </svg>
+                </span>
+              </div>
+              <h3 class="exp-role">1st AC &amp; Cinematographer</h3>
+              <div class="exp-studio">Global Touring Units</div>
+              <p class="exp-summary">Precision focus pulling, lens calibration, and multi-camera live cinema coverage across 35+ international cities.</p>
+            </article>
+          </div>
+
+          <div class="gear-strip" aria-label="Camera Systems &amp; Craft">
+            <span class="gear-item">
+              <span class="contact-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="6" width="20" height="12" rx="2" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+              </span>
+              <span class="contact-text">ARRI &amp; RED Cinema</span>
+            </span>
+
+            <span class="gear-item">
+              <span class="contact-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="9" />
+                  <circle cx="12" cy="12" r="4" />
+                </svg>
+              </span>
+              <span class="contact-text">Anamorphic &amp; Vintage Primes</span>
+            </span>
+
+            <span class="gear-item">
+              <span class="contact-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5 12h14M12 5v14" />
+                  <circle cx="12" cy="12" r="9" />
+                </svg>
+              </span>
+              <span class="contact-text">Steadicam &amp; Motion Control</span>
+            </span>
+
+            <span class="gear-item">
+              <span class="contact-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="5" />
+                  <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2" />
+                </svg>
+              </span>
+              <span class="contact-text">Studio Lighting &amp; Color</span>
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Creative Direction, Premium Contact & Award Overlaid on Scroll Animation -->
+    <section id="concierge" class="concierge-section">
+      <div class="concierge-stage">
+        <div class="concierge-bar">
+          <div>
+            <h2 class="concierge-heading">Creative<br />Direction</h2>
+            <div class="concierge-lines" aria-hidden="true">
+              <span></span>
+              <span></span>
+            </div>
+          </div>
+
+          <div class="concierge-center">
+            <p class="concierge-copy">
+              We provide a tailored visual approach to make every frame a seamless and cinematic experience.
+            </p>
+
+            <div class="contact-strip" aria-label="Cameraman Contact Details">
+              <a href="mailto:booking@photoluxe.studio" class="contact-item">
+                <span class="contact-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="2" y="4" width="20" height="16" rx="2" />
+                    <path d="m22 7-10 6L2 7" />
+                  </svg>
+                </span>
+                <span class="contact-text">booking@photoluxe.studio</span>
+              </a>
+
+              <a href="tel:+13105550194" class="contact-item">
+                <span class="contact-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+                  </svg>
+                </span>
+                <span class="contact-text">+1 (310) 555-0194</span>
+              </a>
+
+              <a href="#concierge" class="contact-item">
+                <span class="contact-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="2" y="2" width="20" height="20" rx="5" />
+                    <circle cx="12" cy="12" r="4" />
+                    <circle cx="17.5" cy="6.5" r="0.8" fill="#f2d594" />
+                  </svg>
+                </span>
+                <span class="contact-text">@photoluxe.dop</span>
+              </a>
+
+              <span class="contact-item">
+                <span class="contact-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                    <circle cx="12" cy="10" r="3" />
+                  </svg>
+                </span>
+                <span class="contact-text">Los Angeles &bull; Worldwide</span>
+              </span>
+            </div>
+          </div>
+
+          <div class="award-block">
+            <svg class="apex-badge" viewBox="0 0 100 100" fill="none" aria-label="CINE+ Five Star 2024 Award">
+              <circle cx="50" cy="50" r="44" stroke="#e4bc6e" stroke-width="1.2" stroke-opacity="0.78" />
+              <circle cx="50" cy="50" r="37" stroke="rgba(246,242,233,0.42)" stroke-width="0.9" />
+              <text x="50" y="27" text-anchor="middle" fill="#e4bc6e" font-size="7" letter-spacing="3">★★★★★</text>
+              <text x="50" y="54" text-anchor="middle" fill="#f6f2e9" font-size="14" font-weight="500" letter-spacing="1.5">CINE+</text>
+              <text x="50" y="74" text-anchor="middle" fill="#e4bc6e" font-size="6.5" letter-spacing="2">2024</text>
+            </svg>
+            <div class="award-title">Cinematographer<br />of the Year</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const FRAME_COUNT = 238;
+      const SMOOTH_SPEED = 11;
+      const CONCURRENCY = 12;
+
+      const canvas = document.getElementById('scroll-canvas');
+      const ctx = canvas.getContext('2d', { alpha: false });
+
+      const frames = new Array(FRAME_COUNT).fill(null);
+      let canvasWidth = 0;
+      let canvasHeight = 0;
+
+      let targetFrame = 0;
+      let currentFrame = 0;
+      let needsRender = true;
+      let lastTimestamp = performance.now();
+
+      function framePath(index) {
+        const num = String(index + 1).padStart(3, '0');
+        return `frames/ezgif-frame-${num}.jpg`;
+      }
+
+      function resizeCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        canvasWidth = Math.round(w * dpr);
+        canvasHeight = Math.round(h * dpr);
+        canvas.width = canvasWidth;
+        canvas.height = canvasHeight;
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        needsRender = true;
+      }
+
+      function updateTargetFromScroll() {
+        const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+        if (maxScroll <= 0) {
+          targetFrame = 0;
+          return;
+        }
+        const progress = Math.min(Math.max(window.scrollY / maxScroll, 0), 1);
+        targetFrame = progress * (FRAME_COUNT - 1);
+      }
+
+      function findNearestLoaded(index) {
+        if (frames[index]) return frames[index];
+        for (let offset = 1; offset < FRAME_COUNT; offset++) {
+          if (index - offset >= 0 && frames[index - offset]) return frames[index - offset];
+          if (index + offset < FRAME_COUNT && frames[index + offset]) return frames[index + offset];
+        }
+        return null;
+      }
+
+      function drawCover(source, alpha) {
+        if (!source) return;
+        const iw = source.width || source.naturalWidth;
+        const ih = source.height || source.naturalHeight;
+        if (!iw || !ih) return;
+
+        const scale = Math.max(canvasWidth / iw, canvasHeight / ih);
+        const dw = iw * scale;
+        const dh = ih * scale;
+        const dx = (canvasWidth - dw) * 0.5;
+        const dy = (canvasHeight - dh) * 0.5;
+
+        ctx.globalAlpha = alpha;
+        ctx.drawImage(source, dx, dy, dw, dh);
+      }
+
+      function renderFrame(frameValue) {
+        const idxA = Math.floor(frameValue);
+        const idxB = Math.min(idxA + 1, FRAME_COUNT - 1);
+        const frac = frameValue - idxA;
+
+        const imgA = findNearestLoaded(idxA);
+        if (!imgA) return;
+
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = '#0b0c0e';
+        ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+
+        drawCover(imgA, 1);
+
+        if (frames[idxA] && idxB !== idxA && frac > 0.01 && frames[idxB]) {
+          drawCover(frames[idxB], frac);
+        }
+
+        ctx.globalAlpha = 1;
+      }
+
+      function tick(now) {
+        const dt = Math.min((now - lastTimestamp) / 1000, 0.05);
+        lastTimestamp = now;
+
+        const diff = targetFrame - currentFrame;
+        if (Math.abs(diff) > 0.0008) {
+          const factor = 1 - Math.exp(-SMOOTH_SPEED * dt);
+          currentFrame += diff * factor;
+          needsRender = true;
+        } else if (currentFrame !== targetFrame) {
+          currentFrame = targetFrame;
+          needsRender = true;
+        }
+
+        if (needsRender) {
+          renderFrame(currentFrame);
+          needsRender = false;
+        }
+
+        requestAnimationFrame(tick);
+      }
+
+      async function loadFrame(index) {
+        const url = framePath(index);
+        try {
+          if (typeof createImageBitmap === 'function') {
+            const response = await fetch(url);
+            if (!response.ok) return;
+            const blob = await response.blob();
+            frames[index] = await createImageBitmap(blob);
+          } else {
+            const img = new Image();
+            img.src = url;
+            await img.decode();
+            frames[index] = img;
+          }
+        } catch {
+          const img = new Image();
+          img.src = url;
+          await new Promise((resolve) => {
+            img.onload = resolve;
+            img.onerror = resolve;
+          });
+          if (img.complete && img.naturalWidth > 0) {
+            frames[index] = img;
+          }
+        }
+
+        if (index === 0 || Math.abs(currentFrame - index) < 1.5) {
+          needsRender = true;
+        }
+      }
+
+      async function preloadAll() {
+        await loadFrame(0);
+        let nextIndex = 1;
+
+        async function worker() {
+          while (nextIndex < FRAME_COUNT) {
+            const idx = nextIndex++;
+            await loadFrame(idx);
+          }
+        }
+
+        const workers = [];
+        for (let i = 0; i < CONCURRENCY; i++) {
+          workers.push(worker());
+        }
+        await Promise.all(workers);
+        needsRender = true;
+      }
+
+      window.addEventListener('scroll', updateTargetFromScroll, { passive: true });
+      window.addEventListener('resize', resizeCanvas, { passive: true });
+
+      document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+        anchor.addEventListener('click', (e) => {
+          const targetId = anchor.getAttribute('href');
+          if (!targetId || targetId === '#') return;
+          e.preventDefault();
+          const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+          let destination = 0;
+          if (targetId === '#hero') {
+            destination = 0;
+          } else if (targetId === '#concierge') {
+            destination = maxScroll;
+          } else {
+            const targetEl = document.querySelector(targetId);
+            if (!targetEl) return;
+            destination = Math.min(targetEl.offsetTop + Math.round(window.innerHeight * 0.12), maxScroll);
+          }
+          window.scrollTo({ top: destination, behavior: 'smooth' });
+        });
+      });
+
+      resizeCanvas();
+      updateTargetFromScroll();
+      currentFrame = targetFrame;
+      preloadAll();
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>
